@@ -1,5 +1,6 @@
-// Firebase web-app config. These values are public identifiers, not secrets;
-// access is protected by the rules in firestore.rules.
+// Firebase web-app config (same project as the old dashboard and lifeos-family).
+// These values are public identifiers, not secrets; access is protected by the
+// Firestore rules published for the project (see README.md).
 export const firebaseConfig = {
   apiKey: "AIzaSyALALsi2Gu40Duk9gzItqrZc0rolINcHLo",
   authDomain: "dashboard-siehlmann.firebaseapp.com",

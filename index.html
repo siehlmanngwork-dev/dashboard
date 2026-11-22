@@ -3,124 +3,144 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Dashboard</title>
+<meta name="theme-color" content="#f6f1e9">
+<title>Journal</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<!-- Login screen -->
-<section id="auth" class="auth" hidden>
+<!-- Login -->
+<section id="auth" class="center-screen" hidden>
   <form id="auth-form" class="card auth-card">
-    <h1>Dashboard</h1>
-    <p class="muted">Sign in to see your to-do list on every device.</p>
+    <h1>Journal</h1>
+    <p class="muted">Sign in to see your memories on every device.</p>
     <input id="email" type="email" placeholder="Email" autocomplete="email" required>
     <input id="password" type="password" placeholder="Password (min. 6 characters)" autocomplete="current-password" minlength="6" required>
-    <button type="submit" id="auth-submit">Sign in</button>
+    <button type="submit" id="auth-submit" class="primary">Sign in</button>
     <button type="button" id="auth-toggle" class="ghost">No account yet? Create one</button>
+    <button type="button" id="auth-reset" class="ghost small-btn">Forgot password?</button>
     <p id="auth-msg" class="msg" role="alert"></p>
   </form>
 </section>
 
-<!-- Setup warning (shown until firebase-config.js is filled in) -->
-<section id="setup" class="auth" hidden>
+<!-- Setup warning -->
+<section id="setup" class="center-screen" hidden>
   <div class="card auth-card">
     <h1>Setup needed</h1>
-    <p>Open <code>firebase-config.js</code> and paste in your Firebase settings. See README.md for the steps.</p>
+    <p>Open <code>firebase-config.js</code> and paste in your Firebase settings. See README.md.</p>
   </div>
 </section>
 
-<!-- Dashboard -->
-<div id="app" class="layout" hidden>
-  <aside class="sidebar">
-    <h1>Dashboard</h1>
-    <nav>
-      <a class="active" href="#todo">✓ To-Do</a>
-      <a href="#calendar">📅 Calendar</a>
-    </nav>
-    <div class="side-bottom">
-      <span id="user" class="muted small"></span>
-      <button id="theme" class="ghost" type="button">Toggle theme</button>
-      <button id="logout" class="ghost" type="button">Sign out</button>
+<!-- App -->
+<div id="app" hidden>
+  <header class="topbar">
+    <a href="#/" class="brand">Journal</a>
+    <div class="topbar-actions">
+      <button id="go-today" type="button" class="primary">Today</button>
+      <button id="theme" type="button" class="ghost" aria-label="Toggle theme">◐</button>
+      <button id="logout" type="button" class="ghost">Sign out</button>
     </div>
-  </aside>
+  </header>
 
-  <main>
-    <header class="top">
-      <div>
-        <h2 id="greeting">Hello</h2>
-        <p id="date" class="muted"></p>
+  <!-- Calendar view -->
+  <main id="view-month" class="wrap" hidden>
+    <div class="month-head">
+      <button id="m-prev" type="button" aria-label="Previous month">‹</button>
+      <h2 id="m-title"></h2>
+      <button id="m-next" type="button" aria-label="Next month">›</button>
+    </div>
+    <div id="m-weekdays" class="cal-grid weekdays"></div>
+    <div id="m-grid" class="cal-grid"></div>
+    <p id="m-summary" class="muted center"></p>
+  </main>
+
+  <!-- Day view -->
+  <main id="view-day" class="wrap" hidden>
+    <div class="day-head">
+      <button id="d-prev" type="button" aria-label="Previous day">‹</button>
+      <div class="day-title-block">
+        <a id="d-date" class="muted day-date" href="#/" title="Back to the month"></a>
+        <input id="d-title" class="day-title" placeholder="Give this day a title…" maxlength="120" autocomplete="off">
       </div>
-      <div id="clock" class="clock"></div>
-    </header>
+      <button id="d-next" type="button" aria-label="Next day">›</button>
+    </div>
 
-    <section class="stats">
-      <div class="card"><span class="muted">Total</span><strong id="s-total">0</strong></div>
-      <div class="card"><span class="muted">Open</span><strong id="s-open">0</strong></div>
-      <div class="card"><span class="muted">Done</span><strong id="s-done">0</strong></div>
-      <div class="card"><span class="muted">Overdue</span><strong id="s-overdue">0</strong></div>
-    </section>
+    <div class="add-bar">
+      <button type="button" id="add-text">✎ Text</button>
+      <button type="button" id="add-photo">▣ Photos</button>
+      <button type="button" id="add-voice">● Voice</button>
+      <button type="button" id="add-link">↗ Link</button>
+      <input id="photo-input" type="file" accept="image/*" multiple hidden>
+    </div>
+    <p id="d-status" class="muted small center" role="status"></p>
 
-    <section class="card progress-card">
-      <div class="row"><span>Progress</span><span id="pct">0%</span></div>
-      <div class="bar"><div id="bar"></div></div>
-    </section>
-
-    <section id="calendar" class="card cal">
-      <div class="cal-head">
-        <h3 id="cal-title">Calendar</h3>
-        <div class="cal-nav">
-          <button id="cal-prev" type="button" aria-label="Previous month">‹</button>
-          <button id="cal-today" type="button">Today</button>
-          <button id="cal-next" type="button" aria-label="Next month">›</button>
-          <button id="event-add" type="button" class="primary">+ Event</button>
-        </div>
-      </div>
-      <div id="cal-weekdays" class="cal-grid cal-weekdays"></div>
-      <div id="cal-grid" class="cal-grid"></div>
-      <div class="legend muted small">
-        <span><i class="ci event"></i> Event</span>
-        <span><i class="ci todo-high"></i> Deadline (by priority)</span>
-      </div>
-      <div id="day-detail" class="day-detail"></div>
-    </section>
-
-    <section id="todo" class="card todo">
-      <h3>To-Do List <span id="sync" class="muted small"></span></h3>
-      <form id="form">
-        <input id="text" placeholder="What needs doing?" autocomplete="off" required>
-        <select id="priority" aria-label="Priority">
-          <option value="low">Low</option>
-          <option value="med" selected>Medium</option>
-          <option value="high">High</option>
-        </select>
-        <input id="due" type="date" aria-label="Due date">
-        <button type="submit">Add</button>
-      </form>
-
-      <div class="filters">
-        <button data-f="all" class="chip active" type="button">All</button>
-        <button data-f="open" class="chip" type="button">Open</button>
-        <button data-f="done" class="chip" type="button">Done</button>
-        <button id="clear" class="chip danger" type="button">Clear completed</button>
-      </div>
-
-      <ul id="list"></ul>
-      <p id="empty" class="muted center" hidden>Nothing here. Add a task above.</p>
-    </section>
+    <div id="board" class="board"></div>
+    <p id="d-empty" class="muted center empty" hidden>Nothing pinned yet. Add a text, photo, voice message or link above.</p>
   </main>
 </div>
 
-<dialog id="event-dialog">
-  <form id="event-form" class="dialog-form">
-    <h3>New event</h3>
-    <input id="ev-title" placeholder="Event title" autocomplete="off" required>
-    <label class="muted small">Date <input id="ev-date" type="date" required></label>
-    <label class="muted small">Time (optional) <input id="ev-time" type="time"></label>
+<!-- Text dialog -->
+<dialog id="text-dialog">
+  <form method="dialog" id="text-form" class="dialog-form">
+    <h3 id="text-dialog-title">Write something</h3>
+    <textarea id="text-body" rows="8" maxlength="20000" placeholder="What happened today?" required></textarea>
     <div class="dialog-actions">
-      <button type="button" id="ev-cancel">Cancel</button>
+      <button type="button" data-close>Cancel</button>
+      <button type="submit" class="primary">Pin</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Link dialog -->
+<dialog id="link-dialog">
+  <form method="dialog" id="link-form" class="dialog-form">
+    <h3>Pin a link</h3>
+    <input id="link-url" type="text" inputmode="url" placeholder="https://…" autocomplete="off" required>
+    <input id="link-note" type="text" placeholder="Note (optional)" maxlength="300" autocomplete="off">
+    <p id="link-msg" class="msg"></p>
+    <div class="dialog-actions">
+      <button type="button" data-close>Cancel</button>
+      <button type="submit" class="primary">Pin</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Voice dialog -->
+<dialog id="voice-dialog">
+  <div class="dialog-form">
+    <h3>Voice message</h3>
+    <div class="recorder">
+      <button type="button" id="rec-btn" class="rec-btn" aria-label="Start recording"></button>
+      <span id="rec-time" class="rec-time">0:00</span>
+      <span class="muted small">max. 3:00</span>
+    </div>
+    <audio id="rec-preview" controls hidden></audio>
+    <input id="rec-caption" type="text" placeholder="Caption (optional)" maxlength="200" autocomplete="off">
+    <p id="rec-msg" class="msg"></p>
+    <div class="dialog-actions">
+      <button type="button" id="rec-cancel">Cancel</button>
+      <button type="button" id="rec-save" class="primary" disabled>Pin</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Caption dialog (photos) -->
+<dialog id="caption-dialog">
+  <form method="dialog" id="caption-form" class="dialog-form">
+    <h3>Caption</h3>
+    <input id="caption-text" type="text" maxlength="200" autocomplete="off">
+    <div class="dialog-actions">
+      <button type="button" data-close>Cancel</button>
       <button type="submit" class="primary">Save</button>
     </div>
   </form>
+</dialog>
+
+<!-- Photo viewer -->
+<dialog id="viewer" class="viewer">
+  <img id="viewer-img" alt="">
+  <p id="viewer-caption"></p>
+  <button type="button" data-close class="viewer-close" aria-label="Close">×</button>
 </dialog>
 
 <script type="module" src="app.js"></script>
